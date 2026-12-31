@@ -17,6 +17,9 @@ dev = [
     "ruff>=0.6",
 ]
 
+[project.scripts]
+obs-replay = "model_observability.cli:main"
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"

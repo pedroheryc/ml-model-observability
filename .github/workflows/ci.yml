@@ -24,3 +24,10 @@ jobs:
           uv run --no-sync ruff format --check .
       - name: Test
         run: uv run --no-sync pytest
+      - name: Replays are byte-identical from their seed
+        run: |
+          for scenario in normal degraded; do
+            uv run --no-sync obs-replay "$scenario" --out "runs/first/$scenario"
+            uv run --no-sync obs-replay "$scenario" --out "runs/second/$scenario"
+          done
+          diff -r runs/first runs/second
