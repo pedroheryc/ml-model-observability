@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+      - name: Test
+        run: uv run --no-sync pytest
+      - name: Replays are byte-identical from their seed
+        run: |
+          for scenario in normal degraded; do
+            uv run --no-sync obs-replay "$scenario" --out "runs/first/$scenario"
+            uv run --no-sync obs-replay "$scenario" --out "runs/second/$scenario"
+          done
+          diff -r runs/first runs/second
